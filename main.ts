@@ -11,7 +11,7 @@
 // Run outside the grader, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const LINE =
   "By December 2027, more crypto wallets will be controlled by AI agents than by human traders.";
@@ -28,3 +28,17 @@ if (LINE.length > 200) {
 // never remove it and never empty it wholesale.
 mkdirSync(dest, { recursive: true });
 writeFileSync(`${dest}/entry.txt`, `${LINE}\n`, "utf8");
+
+// Read the entry back and validate it: the gate refuses anything that is
+// not UTF-8 text of 1-200 characters, so a silent write failure or a
+// future edit that breaks the gate must fail loudly here instead of
+// submitting an invalid entry.
+const back = readFileSync(`${dest}/entry.txt`, "utf8");
+if (back !== `${LINE}\n`) {
+  throw new Error("entry.txt does not match the line just written");
+}
+const chars = back.trim().length;
+if (chars < 1 || chars > 200) {
+  throw new Error(`entry is ${chars} characters, outside the 1-200 gate`);
+}
+console.log(`wrote ${dest}/entry.txt (${chars} characters)`);
